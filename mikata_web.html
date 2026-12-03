@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mikata（ミカタ）｜占いと、本音の相談室</title>
+
+  <!-- Google Fonts: Noto Serif JP（見出し・感情コピー・鑑定書）＆ Noto Sans JP（UI・説明文） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind カスタムカラー・フォント設定 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF7F2',
+            surface: '#FFFFFF',
+            softSlate: '#EEF2F5',
+            borderWarm: '#E6E0D6',
+            navy: '#1E2D40',
+            navySoft: '#4E5D70',
+            terracotta: '#C2654A',
+            terracottaDark: '#A65239',
+            gold: '#B5945B',
+            sage: '#3D6B59',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif JP"', 'serif'],
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 6px 24px -6px rgba(30, 45, 64, 0.08)',
+            float: '0 14px 36px -8px rgba(30, 45, 64, 0.14)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 便箋風の罫線背景（鑑定書プレビュー用） */
+    .letter-paper {
+      background-color: #FFFDF9;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        rgba(181, 148, 91, 0.16) 32px
+      );
+      line-height: 32px;
+    }
+    /* モーダル表示時のスムーズなフェード */
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body class="bg-ivory text-navy font-sans antialiased selection:bg-terracotta/20 selection:text-navy overflow-x-hidden">
+
+  <!-- ========================================================= -->
+  <!-- 共通ヘッダー                                               -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-borderWarm/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- ブランドロゴ -->
+      <button type="button" onclick="navigateTo('lp', true)" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-navy text-ivory flex items-center justify-center shadow-sm group-hover:bg-terracotta transition-colors">
+          <!-- 静かな夜・対話と安心のシンボルSVG -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </span>
+        <span class="flex flex-col">
+          <span class="font-serif text-lg sm:text-xl font-semibold tracking-wider text-navy leading-tight">mikata</span>
+          <span class="text-[10px] sm:text-[11px] text-navySoft">占いと、本音の相談室</span>
+        </span>
+      </button>
+
+      <!-- PCナビゲーション（LP時のみ表示） -->
+      <nav id="header-nav" class="hidden md:flex items-center gap-7 text-sm font-medium text-navySoft">
+        <a href="#reasons" onclick="jumpToSection('reasons', event)" class="hover:text-navy transition-colors">選ばれる理由</a>
+        <a href="#directory" onclick="jumpToSection('directory', event)" class="hover:text-navy transition-colors">先生一覧</a>
+        <a href="#flow" onclick="jumpToSection('flow', event)" class="hover:text-navy transition-colors">ご利用の流れ</a>
+        <a href="#faq" onclick="jumpToSection('faq', event)" class="hover:text-navy transition-colors">FAQ</a>
+      </nav>
+
+      <!-- 右クイックボタン -->
+      <div class="flex items-center gap-2">
+        <button id="header-cta-lp" type="button" onclick="jumpToSection('directory')" class="px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-medium shadow-sm transition-colors">
+          無料で相談できる先生を見る
+        </button>
+        <button id="header-cta-back" type="button" onclick="navigateTo('lp', true)" class="hidden px-4 py-2 rounded-full bg-white hover:bg-softSlate border border-borderWarm text-navy text-xs sm:text-sm font-medium transition-colors">
+          ← トップへ戻る
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: LP兼占い師ディレクトリ                             -->
+  <!-- ========================================================= -->
+  <main id="view-lp">
+
+    <!-- 1. ファーストビュー（FV） -->
+    <section class="relative pt-8 pb-16 sm:pt-12 sm:pb-24 border-b border-borderWarm/70 bg-gradient-to-b from-ivory via-[#FBF8F3] to-softSlate/40">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+
+        <!-- プロトタイプ検証用：ユーザー目線コピー3案切替バー -->
+        <div class="mb-8 sm:mb-10 flex flex-wrap items-center justify-center lg:justify-start gap-2">
+          <span class="text-[11px] font-medium text-navySoft bg-white border border-borderWarm px-2.5 py-1 rounded-full">コピー案切替（検証用）</span>
+          <div class="inline-flex flex-wrap items-center bg-white/90 border border-borderWarm rounded-full p-1 gap-1 shadow-sm" role="tablist">
+            <button type="button" data-copy-key="A" onclick="switchFvCopy('A')" class="fv-pill px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-navy text-white">
+              案A：相談×占いバランス型
+            </button>
+            <button type="button" data-copy-key="B" onclick="switchFvCopy('B')" class="fv-pill px-3 py-1.5 rounded-full text-xs font-medium transition-all text-navySoft hover:text-navy">
+              案B：孤独感・お悩み相談室型
+            </button>
+            <button type="button" data-copy-key="C" onclick="switchFvCopy('C')" class="fv-pill px-3 py-1.5 rounded-full text-xs font-medium transition-all text-navySoft hover:text-navy">
+              案C：対AI・本音鑑定型
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- 左：メインコピー＆CTA -->
+          <div class="lg:col-span-7 text-center lg:text-left">
+            <!-- 3つの安心バッジ -->
+            <div class="flex flex-wrap justify-center lg:justify-start gap-2 mb-6">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-borderWarm text-xs font-medium text-navy shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>初回完全無料（送料0円）
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-borderWarm text-xs font-medium text-navy shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>スマホ5分で相談完結
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-borderWarm text-xs font-medium text-navy shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>無地封筒＆住所非公開
+              </span>
+            </div>
+
+            <!-- メインキャッチコピー -->
+            <h1 id="fv-headline" class="font-serif text-2xl sm:text-4xl lg:text-[38px] font-semibold text-navy leading-[1.48] tracking-wide mb-5 transition-opacity duration-200">
+              誰にも言えない夜に、新しい『見方』と『味方』を。<br class="hidden sm:inline" />まずはスマホから無料で、信頼できる相談相手探し。
+            </h1>
+
+            <!-- サブコピー -->
+            <p id="fv-subcopy" class="text-sm sm:text-base text-navySoft leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8 transition-opacity duration-200">
+              いきなり課金も、緊張する対面もいらない。スマホから5分で今のモヤモヤを送るだけ。プロがあなたのためだけに書き上げた「専用鑑定書」を完全無料でお届けします。
+            </p>
+
+            <!-- プライマリCTA -->
+            <div class="flex flex-col items-center lg:items-start">
+              <p class="text-xs sm:text-sm font-medium text-terracotta mb-2.5 tracking-wide">
+                ＼ 各先生 毎月5名様限定・自動課金なし ／
+              </p>
+              <button type="button" onclick="jumpToSection('directory')" class="w-full sm:w-auto px-8 py-4 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-medium text-sm sm:text-base tracking-wide shadow-float transition-all duration-200 flex items-center justify-center gap-2.5 group">
+                <span>無料で相談できる先生を見る</span>
+                <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" /><path d="M13 5l7 7-7 7" />
+                </svg>
+              </button>
+              <p class="mt-3 text-[11px] sm:text-xs text-navySoft/85 leading-relaxed">
+                ※ あなたが手紙を書いて郵送する必要はありません。スマホ入力だけで完結します。
+              </p>
+            </div>
+          </div>
+
+          <!-- 右：体験イメージビジュアル（スマホ相談 → 専用鑑定書） -->
+          <div class="lg:col-span-5">
+            <div class="relative bg-white rounded-3xl border border-borderWarm p-6 sm:p-7 shadow-float">
+              <div class="flex items-center justify-between border-b border-borderWarm/70 pb-4 mb-5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sage"></span>
+                  <span class="text-xs font-semibold text-navy">ご利用イメージ（完全無料）</span>
+                </div>
+                <span class="text-[11px] text-gold font-medium">郵送の手間ゼロ</span>
+              </div>
+
+              <!-- ステップミニカード1 -->
+              <div class="bg-softSlate/70 rounded-2xl p-4 mb-3 border border-borderWarm/60">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                      <line x1="12" y1="18" x2="12.01" y2="18" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-navy mb-0.5">1. スマホから今のモヤモヤを送信</p>
+                    <p class="text-[11px] text-navySoft leading-relaxed">メモに吐き出すように5分で入力。希望の伝え方（優しく／ズバリ本質まで）も選べます。</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 矢印 -->
+              <div class="flex justify-center my-1.5 text-gold">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14" /><path d="M19 12l-7 7-7-7" /></svg>
+              </div>
+
+              <!-- ステップミニカード2（鑑定書イメージ） -->
+              <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-gold/40 shadow-sm">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-terracotta/15 text-terracotta flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                      <polyline points="22,6 12,13 2,6" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-navy mb-1">2. あなた専用の鑑定書が無地封筒で届く</p>
+                    <p class="font-serif text-[11px] text-navy/90 leading-relaxed bg-ivory/80 rounded-lg p-2.5 border border-borderWarm/70">
+                      「いただいた生年月日とご相談から拝見しました。あなたの『察しの良さ』こそが、今の関係を曖昧にしている一番の理由のようです——」
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <p class="mt-4 text-[11px] text-center text-navySoft">
+                外から占いと分からない無地封筒（差出人：mikata運営事務局）で届きます
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 共感セクション -->
+    <section id="empathy" class="py-16 sm:py-24 bg-ivory">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-10 sm:mb-12">
+          <p class="font-serif text-xs tracking-[0.2em] text-gold mb-2">EMPATHY</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-navy leading-snug">
+            こんな夜を、<br class="sm:hidden" />ひとりで抱えていませんか？
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl border border-borderWarm p-6 shadow-card">
+            <div class="w-10 h-10 rounded-full bg-softSlate text-navy flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            </div>
+            <h3 class="font-serif text-base font-semibold text-navy mb-2">占い館を検索しては、閉じてしまう</h3>
+            <p class="text-xs sm:text-sm text-navySoft leading-relaxed">
+              口コミを見て気にはなるけれど、「どんな先生か分からないのにお金を払うのは怖い」「対面で話す勇気が出ない」と結局そのままに。
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-borderWarm p-6 shadow-card">
+            <div class="w-10 h-10 rounded-full bg-softSlate text-navy flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+            </div>
+            <h3 class="font-serif text-base font-semibold text-navy mb-2">大人になるほど、本音を話せる人が減った</h3>
+            <p class="text-xs sm:text-sm text-navySoft leading-relaxed">
+              友達の結婚や環境の変化で、恋愛や将来のモヤモヤを気軽に打ち明けにくくなった。誰にも言えず、頭の中だけでぐるぐるしてしまう。
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-borderWarm p-6 shadow-card">
+            <div class="w-10 h-10 rounded-full bg-softSlate text-navy flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2" /><circle cx="12" cy="5" r="2" /><path d="M12 7v4" /></svg>
+            </div>
+            <h3 class="font-serif text-base font-semibold text-navy mb-2">AIに相談しても、どこか心が動かない</h3>
+            <p class="text-xs sm:text-sm text-navySoft leading-relaxed">
+              生成AIはいつも優しく肯定してくれるけれど、当たり障りのない正論ばかり。「本当に私のことを見てくれている」という納得感がない。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. mikataが選ばれる3つの理由 -->
+    <section id="reasons" class="py-16 sm:py-24 bg-softSlate/60 border-y border-borderWarm/70 scroll-mt-16">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-12">
+          <p class="font-serif text-xs tracking-[0.2em] text-gold mb-2">WHY MIKATA</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-navy leading-snug mb-3">
+            mikataが選ばれる3つの理由
+          </h2>
+          <p class="text-sm text-navySoft max-w-xl mx-auto">
+            対面占いのハードルと、AI・チャット占いの物足りなさをどちらも解消する仕組みです。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- 理由1 -->
+          <div class="bg-white rounded-2xl border border-borderWarm p-6 sm:p-7 shadow-card flex flex-col gap-4">
+            <div class="w-11 h-11 rounded-xl bg-navy text-white flex items-center justify-center shrink-0 font-serif font-semibold">01</div>
+            <div>
+              <h3 class="font-serif text-base sm:text-lg font-semibold text-navy mb-2">スマホで5分・初回0円で相性確認</h3>
+              <p class="text-sm text-navySoft leading-relaxed">
+                顔出しや予約の緊張はゼロ。いきなり課金して失敗する心配もなく、まずは初回完全無料で「この先生になら話せる」と確かめてから次を選べます。
+              </p>
+            </div>
+          </div>
+
+          <!-- 理由2 -->
+          <div class="bg-white rounded-2xl border border-borderWarm p-6 sm:p-7 shadow-card flex flex-col gap-4">
+            <div class="w-11 h-11 rounded-xl bg-terracotta text-white flex items-center justify-center shrink-0 font-serif font-semibold">02</div>
+            <div>
+              <h3 class="font-serif text-base sm:text-lg font-semibold text-navy mb-2">AIの正論ではない「光と影」の誠実な『見方』</h3>
+              <p class="text-sm text-navySoft leading-relaxed">
+                ただ褒めて肯定するだけではありません。希望に合わせて、あなたの長所と表裏一体の「つまずきグセ」まで生身のプロが丁寧に言葉にします。
+              </p>
+            </div>
+          </div>
+
+          <!-- 理由3 -->
+          <div class="bg-white rounded-2xl border border-borderWarm p-6 sm:p-7 shadow-card flex flex-col gap-4">
+            <div class="w-11 h-11 rounded-xl bg-gold text-white flex items-center justify-center shrink-0 font-serif font-semibold">03</div>
+            <div>
+              <h3 class="font-serif text-base sm:text-lg font-semibold text-navy mb-2">何度でも読み返せる「専用鑑定書」が無地封筒で届く</h3>
+              <p class="text-sm text-navySoft leading-relaxed">
+                チャットのように流れて消えず、不安な夜に何度でも読み返せる紙の鑑定書として、外から占いと分からないシンプルな無地封筒でお届けします。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 相談パートナー（先生）ディレクトリ（一覧＆絞り込み） -->
+    <section id="directory" class="py-16 sm:py-24 bg-ivory scroll-mt-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-10">
+          <p class="font-serif text-xs tracking-[0.2em] text-gold mb-2">COUNSELORS &amp; READERS</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-navy leading-snug mb-3">
+            今月、無料で相談できる先生たち
+          </h2>
+          <p class="text-xs sm:text-sm text-navySoft max-w-2xl mx-auto">
+            お悩みのテーマや「寄り添い／本質指摘」のスタンス、鑑定書の形式から、いまのあなたに合いそうな先生を選んでみてください。
+          </p>
+        </div>
+
+        <!-- 2軸絞り込みフィルターボックス -->
+        <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-card mb-8 space-y-4">
+          <!-- 軸1：お悩みテーマ -->
+          <div>
+            <p class="text-xs font-semibold text-navy mb-2.5 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>お悩みテーマで絞る
+            </p>
+            <div id="theme-filter-list" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="border-t border-borderWarm/70 pt-4">
+            <p class="text-xs font-semibold text-navy mb-2.5 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>鑑定スタイル・空き枠で絞る（複数選択可）
+            </p>
+            <div id="style-filter-list" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- 件数＆リセット -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-borderWarm/60 text-xs text-navySoft">
+            <p>該当する先生：<strong id="teacher-count" class="text-navy text-sm font-semibold">6</strong> 名</p>
+            <button type="button" onclick="resetFilters()" class="text-terracotta hover:underline font-medium">絞り込みをリセット</button>
+          </div>
+        </div>
+
+        <!-- 占い師カードグリッド -->
+        <div id="teacher-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- 0件時メッセージ -->
+        <div id="teacher-empty" class="hidden bg-white rounded-2xl border border-borderWarm p-10 text-center shadow-card">
+          <p class="font-serif text-base font-medium text-navy mb-2">選択された条件に一致する先生が見つかりませんでした</p>
+          <p class="text-xs text-navySoft mb-5">条件を少し緩めて探してみてください。</p>
+          <button type="button" onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-navy text-white text-xs font-medium hover:bg-navySoft transition-colors">
+            すべての先生を表示する
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ご利用の流れ＆料金の透明化 -->
+    <section id="flow" class="py-16 sm:py-24 bg-softSlate/60 border-y border-borderWarm/70 scroll-mt-16">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-12">
+          <p class="font-serif text-xs tracking-[0.2em] text-gold mb-2">HOW IT WORKS</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-navy leading-snug mb-3">
+            ご利用の流れと、安心の料金体系
+          </h2>
+          <p class="text-sm text-navySoft">初回のお試し鑑定で終えても、費用は一切かかりません。</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- STEP 1 -->
+          <div class="bg-white rounded-2xl border border-borderWarm p-6 shadow-card relative">
+            <span class="inline-block px-3 py-1 rounded-full bg-terracotta/10 text-terracotta text-xs font-semibold mb-4">STEP 1｜無料・約5分</span>
+            <h3 class="font-serif text-lg font-semibold text-navy mb-2">スマホから相談を送信</h3>
+            <p class="text-sm text-navySoft leading-relaxed">
+              気になる先生を選び、生年月日と今のモヤモヤをスマホから入力。希望の伝え方（優しく／本質まで踏み込んで）も選べます。
+            </p>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="bg-white rounded-2xl border border-borderWarm p-6 shadow-card relative">
+            <span class="inline-block px-3 py-1 rounded-full bg-sage/10 text-sage text-xs font-semibold mb-4">STEP 2｜無料・5〜7日</span>
+            <h3 class="font-serif text-lg font-semibold text-navy mb-2">専用鑑定書がポストに届く</h3>
+            <p class="text-sm text-navySoft leading-relaxed">
+              先生が書き上げた初回鑑定書（便箋1枚／約800〜1,000字）が、外から占いと分からない無地封筒でご自宅ポストへ届きます。
+            </p>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="bg-white rounded-2xl border border-borderWarm p-6 shadow-card relative">
+            <span class="inline-block px-3 py-1 rounded-full bg-navy/10 text-navy text-xs font-semibold mb-4">STEP 3｜納得した方だけ</span>
+            <h3 class="font-serif text-lg font-semibold text-navy mb-2">2回目の本格鑑定 or 対面へ</h3>
+            <p class="text-sm text-navySoft leading-relaxed">
+              「この先生にもっと深く聞きたい」と感じたら、同封QRから<strong>本格鑑定（4,000円・最大3枚 / 3,000〜5,000字）</strong>または<strong>対面サロン予約</strong>へ進めます。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. よくあるご質問（FAQアコーディオン） -->
+    <section id="faq" class="py-16 sm:py-24 bg-ivory scroll-mt-16">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-10">
+          <p class="font-serif text-xs tracking-[0.2em] text-gold mb-2">FAQ</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-navy">よくあるご質問</h2>
+        </div>
+
+        <div class="space-y-3">
+          <!-- Q1 -->
+          <div class="bg-white rounded-2xl border border-borderWarm overflow-hidden shadow-sm">
+            <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-softSlate/30 transition-colors">
+              <span class="font-serif text-sm sm:text-base font-medium text-navy">Q. 私が手紙を書いて郵送する必要はありますか？</span>
+              <svg class="faq-icon w-5 h-5 text-gold shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            <div class="faq-body hidden px-6 pb-5 pt-1 text-sm text-navySoft leading-relaxed border-t border-borderWarm/50">
+              いいえ、一切ありません。ご相談はスマホから入力して送信するだけで完結します。先生からの鑑定結果だけを、流れて消えない専用鑑定書として丁寧に郵送でお届けします。
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="bg-white rounded-2xl border border-borderWarm overflow-hidden shadow-sm">
+            <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-softSlate/30 transition-colors">
+              <span class="font-serif text-sm sm:text-base font-medium text-navy">Q. なぜ初回は送料まで完全無料なのですか？</span>
+              <svg class="faq-icon w-5 h-5 text-gold shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            <div class="faq-body hidden px-6 pb-5 pt-1 text-sm text-navySoft leading-relaxed border-t border-borderWarm/50">
+              相談相手や占い師との相性は、実際に言葉を受け取ってみないと分からないものだからです。「知らない先生にいきなり数千円払うのは不安」というお声に応え、まず無料で相性を確かめていただけるよう、毎月各先生5名様限定でmikata運営事務局が郵送費を負担しています。
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="bg-white rounded-2xl border border-borderWarm overflow-hidden shadow-sm">
+            <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-softSlate/30 transition-colors">
+              <span class="font-serif text-sm sm:text-base font-medium text-navy">Q. 先生に自宅の住所や本名は知られますか？家族にバレませんか？</span>
+              <svg class="faq-icon w-5 h-5 text-gold shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            <div class="faq-body hidden px-6 pb-5 pt-1 text-sm text-navySoft leading-relaxed border-t border-borderWarm/50">
+              いいえ、先生には一切開示されません。ご住所や本名は<strong>mikata運営事務局</strong>のみが厳重に管理し、発送を代行いたします。また、外から占いサービスだと一切分からないシンプルな無地封筒（差出人：mikata運営事務局）でお届けするため、ご家族がポストを見られてもプライバシーが守られます。
+            </div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="bg-white rounded-2xl border border-borderWarm overflow-hidden shadow-sm">
+            <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-softSlate/30 transition-colors">
+              <span class="font-serif text-sm sm:text-base font-medium text-navy">Q. 直筆鑑定書と長文プリント鑑定書はどう違いますか？</span>
+              <svg class="faq-icon w-5 h-5 text-gold shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            <div class="faq-body hidden px-6 pb-5 pt-1 text-sm text-navySoft leading-relaxed border-t border-borderWarm/50">
+              「直筆鑑定書」は先生が専用の便箋に一文字ずつ手書きでお届けするスタイル（初回1枚／2回目最大3枚）で、人間味や温かみを重視される方に人気です。「長文プリント鑑定書」は上質な便箋に印刷してお届けするスタイル（初回約800〜1,000字／2回目3,000〜5,000字）で、情報量たっぷりにじっくり読み込みたい方におすすめです。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- フッター -->
+    <footer class="bg-navy text-white/80 py-12 pb-24 sm:pb-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        <div>
+          <p class="font-serif text-base text-white tracking-wider mb-1">mikata（ミカタ）｜占いと、本音の相談室</p>
+          <p class="text-white/60">運営・発送管理：mikata運営事務局</p>
+        </div>
+        <p class="text-white/50">&copy; 2026 mikata. All rights reserved. (Web Prototype)</p>
+      </div>
+    </footer>
+
+    <!-- スマホ下部固定CTAバー -->
+    <div id="sticky-mobile-cta" class="fixed bottom-0 inset-x-0 z-30 md:hidden bg-white/95 backdrop-blur border-t border-borderWarm px-4 py-3 shadow-float">
+      <button type="button" onclick="jumpToSection('directory')" class="w-full py-3 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold tracking-wide flex items-center justify-center gap-2 shadow-sm">
+        <span>初回無料・スマホ5分で相談｜先生一覧を見る</span>
+        <span>▲</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: 3段階・事前相談フォーム                            -->
+  <!-- ========================================================= -->
+  <section id="view-form" class="hidden py-10 sm:py-16 min-h-screen bg-ivory">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+
+      <!-- 上部ナビ＆デモデータ自動入力ボタン -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <button type="button" onclick="navigateTo('lp', true)" class="text-xs sm:text-sm font-medium text-navySoft hover:text-navy flex items-center gap-1.5">
+          ← 先生一覧へ戻る
+        </button>
+        <button type="button" onclick="fillDemoForm()" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-softSlate border border-gold/50 text-xs font-medium text-navy shadow-sm transition-colors">
+          ✨ デモ用データを自動入力
+        </button>
+      </div>
+
+      <!-- 選択中の先生ヘッダー＆安心ガイド -->
+      <div class="bg-white rounded-2xl border border-borderWarm p-6 sm:p-8 shadow-card mb-6">
+        <div class="flex flex-wrap items-center gap-4 mb-5 pb-5 border-b border-borderWarm/70">
+          <div id="form-teacher-avatar" class="w-14 h-14 rounded-full overflow-hidden shrink-0 shadow-sm"></div>
+          <div class="flex-1 min-w-[200px]">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-terracotta/10 text-terracotta text-[11px] font-semibold mb-1">初回完全無料・送料0円（所要時間：約5分）</span>
+            <h1 class="font-serif text-lg sm:text-2xl font-semibold text-navy">
+              <span id="form-teacher-name">月杜 ふう</span>先生への無料相談フォーム
+            </h1>
+            <p id="form-teacher-meta" class="text-xs text-navySoft mt-0.5"></p>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-navySoft leading-relaxed mb-4">
+          手紙のように改まって綺麗に書く必要はありません。<br class="hidden sm:inline" />
+          スマホのメモに吐き出すように、いま気になっていることをそのまま入力してください。
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-softSlate/70 rounded-xl border border-borderWarm/80 p-3.5 text-xs text-navy">
+          <div class="flex items-center gap-2"><span class="text-sage font-bold">✓</span> 住所は先生に非公開</div>
+          <div class="flex items-center gap-2"><span class="text-sage font-bold">✓</span> 差出人：mikata運営事務局の無地封筒</div>
+          <div class="flex items-center gap-2"><span class="text-sage font-bold">✓</span> 自動課金・勧誘は一切なし</div>
+        </div>
+      </div>
+
+      <!-- バリデーションエラー表示ボックス（alert不使用） -->
+      <div id="form-error-box" class="hidden mb-6 rounded-2xl bg-terracotta/10 border border-terracotta/40 p-4 text-sm text-terracottaDark">
+        <p class="font-semibold mb-1.5">入力内容をご確認ください</p>
+        <ul id="form-error-list" class="list-disc pl-5 space-y-1 text-xs"></ul>
+      </div>
+
+      <!-- フォーム本体 -->
+      <form id="consult-form" onsubmit="handleFormSubmit(event)" class="space-y-6" novalidate>
+
+        <!-- STEP 1: 基本プロフィール -->
+        <div class="bg-white rounded-2xl border border-borderWarm p-6 sm:p-8 shadow-card">
+          <div class="mb-6">
+            <span class="text-xs font-semibold tracking-wider text-gold">STEP 1</span>
+            <h2 class="font-serif text-lg sm:text-xl font-semibold text-navy mt-0.5">まずは、あなたの基本情報を教えてください</h2>
+            <p class="text-xs text-navySoft mt-1">生まれ持った気質や、あなた本来の良さを読み解くために使用します。</p>
+          </div>
+
+          <div class="space-y-5">
+            <!-- 呼び名 -->
+            <div>
+              <label for="input-nickname" class="block text-sm font-medium text-navy mb-1.5">
+                鑑定書の中で呼んでほしいお名前 <span class="text-terracotta text-xs font-semibold ml-1">必須</span>
+              </label>
+              <input id="input-nickname" type="text" placeholder="例：あかり（ニックネーム・下の名前だけでもOKです）" class="w-full rounded-xl border border-borderWarm bg-ivory/40 px-4 py-3 text-sm text-navy focus:outline-none focus:border-navy focus:bg-white transition-colors" />
+            </div>
+
+            <!-- 生年月日 -->
+            <div>
+              <label class="block text-sm font-medium text-navy mb-1.5">
+                生年月日 <span class="text-terracotta text-xs font-semibold ml-1">必須</span>
+              </label>
+              <div class="grid grid-cols-3 gap-2.5">
+                <select id="input-birth-year" class="rounded-xl border border-borderWarm bg-ivory/40 px-3 py-3 text-sm text-navy focus:outline-none focus:border-navy focus:bg-white"></select>
+                <select id="input-birth-month" class="rounded-xl border border-borderWarm bg-ivory/40 px-3 py-3 text-sm text-navy focus:outline-none focus:border-navy focus:bg-white"></select>
+                <select id="input-birth-day" class="rounded-xl border border-borderWarm bg-ivory/40 px-3 py-3 text-sm text-navy focus:outline-none focus:border-navy focus:bg-white"></select>
+              </div>
+            </div>
+
+            <!-- 出生時間・都道府県 -->
+            <div>
+              <label for="input-birth-detail" class="block text-sm font-medium text-navy mb-1">
+                出生時間・生まれた都道府県 <span class="text-navySoft text-xs ml-1">任意</span>
+              </label>
+              <p class="text-[11px] text-navySoft mb-2">母子手帳などで分かる場合はご記入ください。不明な場合は空欄で構いません。</p>
+              <input id="input-birth-detail" type="text" placeholder="例：午前10時30分頃 ／ 東京都" class="w-full rounded-xl border border-borderWarm bg-ivory/40 px-4 py-3 text-sm text-navy focus:outline-none focus:border-navy focus:bg-white" />
+            </div>
+
+            <!-- ライフステージ -->
+            <div>
+              <span class="block text-sm font-medium text-navy mb-2">現在のライフステージ <span class="text-navySoft text-xs ml-1">任意</span></span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-borderWarm bg-ivory/30 hover:bg-softSlate/50 cursor-pointer">
+                  <input type="radio" name="lifestage" value="独身（特定のパートナーなし）" class="accent-terracotta" />
+                  <span>独身（特定のパートナーなし）</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-borderWarm bg-ivory/30 hover:bg-softSlate/50 cursor-pointer">
+                  <input type="radio" name="lifestage" value="独身（片思い・気になるお相手あり）" class="accent-terracotta" />
+                  <span>独身（片思い・気になるお相手あり）</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-borderWarm bg-ivory/30 hover:bg-softSlate/50 cursor-pointer">
+                  <input type="radio" name="lifestage" value="独身（交際中・パートナーあり）" class="accent-terracotta" />
+                  <span>独身（交際中・パートナーあり）</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-borderWarm bg-ivory/30 hover:bg-softSlate/50 cursor-pointer">
+                  <input type="radio" name="lifestage" value="既婚" class="accent-terracotta" />
+                  <span>既婚</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-borderWarm bg-ivory/30 hover:bg-softSlate/50 cursor-pointer sm:col-span-2">
+                  <input type="radio" name="lifestage" value="その他・答えたくない" class="accent-terracotta" />
+                  <span>その他・答えたくない</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: いま聞きたいこと・モヤモヤ -->
+        <div class="bg-white rounded-2xl border border-borderWarm p-6 sm:p-8 shadow-card">
+          <div class="mb-6">
+            <span class="text-xs font-semibold tracking-wider text-gold">STEP 2</span>
+            <h2 class="font-serif text-lg sm:text-xl font-semibold text-navy mt-0.5">いま気になっていること・聞いてみたいこと</h2>
+            <p class="text-xs text-navySoft mt-1">最初は「相手の気持ちを知りたい」など表面的な疑問だけでも大丈夫です。</p>
+          </div>
+
+          <div class="space-y-5">
+            <!-- 相談テーマ複数選択 -->
+            <div>
+              <span class="block text-sm font-medium text-navy mb-2">
+                今回のご相談テーマ（複数選択可） <span class="text-terracotta text-xs font-semibold ml-1">必須</span>
+              </span>
+              <div class="flex flex-wrap gap-2" id="form-theme-checkboxes">
+                <label class="cursor-pointer">
+                  <input type="checkbox" name="consultTheme" value="恋愛・パートナーの気持ち" class="peer sr-only" />
+                  <span class="inline-block px-3.5 py-2 rounded-full border border-borderWarm text-xs text-navySoft peer-checked:bg-navy peer-checked:text-white peer-checked:border-navy transition-colors">恋愛・パートナーの気持ち</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="checkbox" name="consultTheme" value="結婚・将来への不安" class="peer sr-only" />
+                  <span class="inline-block px-3.5 py-2 rounded-full border border-borderWarm text-xs text-navySoft peer-checked:bg-navy peer-checked:text-white peer-checked:border-navy transition-colors">結婚・将来への不安</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="checkbox" name="consultTheme" value="仕事・キャリアの選択" class="peer sr-only" />
+                  <span class="inline-block px-3.5 py-2 rounded-full border border-borderWarm text-xs text-navySoft peer-checked:bg-navy peer-checked:text-white peer-checked:border-navy transition-colors">仕事・キャリアの選択</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="checkbox" name="consultTheme" value="職場や周囲の人間関係" class="peer sr-only" />
+                  <span class="inline-block px-3.5 py-2 rounded-full border border-borderWarm text-xs text-navySoft peer-checked:bg-navy peer-checked:text-white peer-checked:border-navy transition-colors">職場や周囲の人間関係</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="checkbox" name="consultTheme" value="自分の本質・生き方" class="peer sr-only" />
+                  <span class="inline-block px-3.5 py-2 rounded-full border border-borderWarm text-xs text-navySoft peer-checked:bg-navy peer-checked:text-white peer-checked:border-navy transition-colors">自分の本質・生き方</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="checkbox" name="consultTheme" value="誰にも言えない孤独感・モヤモヤ" class="peer sr-only" />
+                  <span class="inline-block px-3.5 py-2 rounded-full border border-borderWarm text-xs text-navySoft peer-checked:bg-navy peer-checked:text-white peer-checked:border-navy transition-colors">誰にも言えない孤独感・モヤモヤ</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- お相手情報 -->
+            <div>
+              <label for="input-partner" class="block text-sm font-medium text-navy mb-1">
+                お相手がいるご相談の場合（恋愛・人間関係など） <span class="text-navySoft text-xs ml-1">任意</span>
+              </label>
+              <p class="text-[11px] text-navySoft mb-2">気になるお相手の生年月日（年代だけでもOK）とご関係があればご記入ください。</p>
+              <input id="input-partner" type="text" placeholder="例：職場の3つ年上の彼（1992年5月10日生まれ）／ 半年ほど曖昧な関係" class="w-full rounded-xl border border-borderWarm bg-ivory/40 px-4 py-3 text-sm text-navy focus:outline-none focus:border-navy focus:bg-white" />
+            </div>
+
+            <!-- 自由記述（200文字以上） -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label for="input-concern" class="text-sm font-medium text-navy">
+                  いまの気持ち・先生に聞いてみたいこと <span class="text-terracotta text-xs font-semibold ml-1">必須（200文字以上）</span>
+                </label>
+              </div>
+
+              <!-- 書き出しの3つのヒント -->
+              <div class="bg-softSlate/70 rounded-xl border border-borderWarm/80 p-4 mb-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <p class="text-xs font-semibold text-navy">書き出しの3つのヒント（埋めるだけで自然に200文字になります）</p>
+                  <button type="button" onclick="insertHintsTemplate()" class="px-3 py-1 rounded-full bg-white hover:bg-navy hover:text-white border border-borderWarm text-[11px] font-medium text-navy transition-colors">
+                    ＋ 入力欄にヒントを挿入
+                  </button>
+                </div>
+                <ol class="text-xs text-navySoft space-y-1 list-decimal pl-4">
+                  <li>いま起きている状況・きっかけ（いつ頃から、どんなことがあったか）</li>
+                  <li>頭の中でぐるぐるしている疑問・不安（周りに言えずに抱えていること）</li>
+                  <li>いま一番知りたいこと（「相手の気持ち」「どう動けばいいか」など何でもOK）</li>
+                </ol>
+              </div>
+
+              <!-- 記入例アコーディオン -->
+              <div class="mb-3">
+                <button type="button" onclick="toggleExampleBox()" class="text-xs font-medium text-terracotta hover:underline flex items-center gap-1">
+                  <span id="example-arrow">▶</span> 記入例を見る（230文字前後のモデル文）
+                </button>
+                <div id="example-box" class="hidden mt-2.5 bg-ivory rounded-xl border border-borderWarm p-4 space-y-3 text-xs text-navySoft leading-relaxed">
+                  <div>
+                    <p class="font-semibold text-navy mb-1">【記入例①：恋愛・パートナーの悩み（238文字）】</p>
+                    <p>半年前にマッチングアプリで知り合った同い年の彼と、月2回ほど食事に行く関係が続いています。居心地は良いのですが、相手から付き合おうという言葉がなく、将来の話をすると少しはぐらかされてしまいます。周りの友人はみんな結婚してしまい、今さらこんな相談をする相手もいません。彼は私のことをどう思っているのか、このまま待っていて進展する可能性があるのか知りたいです。もし私が無意識に距離を縮めにくくしている原因があれば、そこも教えていただきたいです。</p>
+                  </div>
+                  <div class="pt-2 border-t border-borderWarm/70">
+                    <p class="font-semibold text-navy mb-1">【記入例②：仕事・人間関係・漠然とした不安（232文字）】</p>
+                    <p>今の会社に勤めて7年目になり、30代に入ってから「このままずっと同じ働き方でいいのか」と夜にひとりで不安になることが増えました。大きな不満があるわけではないのに、職場の人間関係で気を遣いすぎてしまい、休日はぐったりして何も手につきません。転職する勇気もなく、自分が本当は何に向いていて何を大切にしたい人間なのか分からなくなっています。生年月日から見た私の本来の気質や、今のモヤモヤから抜け出すための最初のヒントを教えてほしいです。</p>
+                  </div>
+                </div>
+              </div>
+
+              <textarea id="input-concern" rows="7" oninput="updateCharCounter()" placeholder="話が前後しても大丈夫です。いま心の中にあるモヤモヤを、そのまま書いてみてください。" class="w-full rounded-xl border border-borderWarm bg-ivory/40 px-4 py-3.5 text-sm text-navy leading-relaxed focus:outline-none focus:border-navy focus:bg-white transition-colors"></textarea>
+
+              <!-- リアルタイム文字数カウンター（3段階フィードバック） -->
+              <div id="char-counter-box" class="mt-2 rounded-xl px-3.5 py-2.5 text-xs bg-softSlate/70 text-navySoft flex flex-wrap items-center justify-between gap-2 transition-colors">
+                <span id="char-counter-message">現在 <strong>0</strong> 文字 ／ あと <strong>200</strong> 文字（話が前後しても大丈夫です。思ったまま入力してみてください）</span>
+                <div class="w-full sm:w-28 h-1.5 bg-borderWarm rounded-full overflow-hidden">
+                  <div id="char-progress-bar" class="h-full bg-gold transition-all duration-200" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: 踏み込み度スイッチ（対AI差別化） -->
+        <div class="bg-white rounded-2xl border border-borderWarm p-6 sm:p-8 shadow-card">
+          <div class="mb-6">
+            <span class="text-xs font-semibold tracking-wider text-gold">STEP 3</span>
+            <h2 class="font-serif text-lg sm:text-xl font-semibold text-navy mt-0.5">あなたに合った「鑑定の伝え方」を教えてください</h2>
+            <p class="text-xs text-navySoft mt-1">先生が鑑定書をまとめる際の大切な目印になります。</p>
+          </div>
+
+          <div class="space-y-6">
+            <!-- AI相談経験 -->
+            <div>
+              <span class="block text-sm font-medium text-navy mb-2.5">
+                1. これまでに、ChatGPTなどのAIに悩み相談や占いをしてもらったことはありますか？ <span class="text-terracotta text-xs font-semibold ml-1">必須</span>
+              </span>
+              <div class="space-y-2 text-xs sm:text-sm">
+                <label class="flex items-start gap-2.5 p-3.5 rounded-xl border border-borderWarm bg-ivory/30 hover:bg-softSlate/50 cursor-pointer">
+                  <input type="radio" name="aiExperience" value="よく相談している（AIの優しい回答だけでは物足りなさを感じている）" class="mt-0.5 accent-terracotta" />
+                  <span>よく相談している（AIの優しい回答だけでは少し物足りなさを感じている）</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-3.5 rounded-xl border border-borderWarm bg-ivory/30 hover:bg-softSlate/50 cursor-pointer">
+                  <input type="radio" name="aiExperience" value="1〜2回ほど試したことがある" class="mt-0.5 accent-terracotta" />
+                  <span>1〜2回ほど試したことがある</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-3.5 rounded-xl border border-borderWarm bg-ivory/30 hover:bg-softSlate/50 cursor-pointer">
+                  <input type="radio" name="aiExperience" value="使ったことはない" class="mt-0.5 accent-terracotta" />
+                  <span>使ったことはない</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 希望スタンス -->
+            <div>
+              <span class="block text-sm font-medium text-navy mb-2.5">
+                2. 今回の鑑定結果では、どのようなスタンスの言葉を希望されますか？ <span class="text-terracotta text-xs font-semibold ml-1">必須</span>
+              </span>
+              <div class="space-y-2.5 text-xs sm:text-sm">
+                <label class="flex items-start gap-3 p-4 rounded-xl border border-borderWarm bg-ivory/30 hover:bg-softSlate/50 cursor-pointer">
+                  <input type="radio" name="desiredStance" value="① まずは寄り添ってほしい" class="mt-1 accent-terracotta" />
+                  <div>
+                    <p class="font-semibold text-navy">① まずは寄り添ってほしい</p>
+                    <p class="text-xs text-navySoft mt-0.5">今の頑張りや疲れを優しく受け止め、心がホッと安心できる言葉を届けてほしい。</p>
+                  </div>
+                </label>
+                <label class="flex items-start gap-3 p-4 rounded-xl border border-borderWarm bg-ivory/30 hover:bg-softSlate/50 cursor-pointer">
+                  <input type="radio" name="desiredStance" value="② バランスよく整理してほしい" class="mt-1 accent-terracotta" />
+                  <div>
+                    <p class="font-semibold text-navy">② バランスよく整理してほしい</p>
+                    <p class="text-xs text-navySoft mt-0.5">気持ちを受け止めつつ、今の状況を客観的に見つめ直すヒントがほしい。</p>
+                  </div>
+                </label>
+                <label class="flex items-start gap-3 p-4 rounded-xl border border-borderWarm bg-ivory/30 hover:bg-softSlate/50 cursor-pointer">
+                  <input type="radio" name="desiredStance" value="③ 本質や課題まで踏み込んでほしい" class="mt-1 accent-terracotta" />
+                  <div>
+                    <p class="font-semibold text-navy">③ 本質や課題まで踏み込んでほしい</p>
+                    <p class="text-xs text-navySoft mt-0.5">ただ褒めるだけでなく、自分の長所と裏表にある「つまずきグセ」や耳の痛い本質も誠実に伝えてほしい。</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- お届け先入力（事務局専用・先生には非公開） -->
+        <div class="bg-white rounded-2xl border border-borderWarm p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="font-serif text-lg sm:text-xl font-semibold text-navy">鑑定書のお届け先（無地封筒で郵送）</h2>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sage/10 text-sage text-[11px] font-semibold">mikata運営事務局のみ管理・先生非公開</span>
+          </div>
+          <p class="text-xs text-navySoft mb-6">お預かりした個人情報は鑑定書の発送管理のみに使用し、外から占いと分からない無地封筒（差出人：mikata運営事務局）でお届けします。DM等の送付は一切いたしません。</p>
+
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="input-zip" class="block text-sm font-medium text-navy mb-1">郵便番号 <span class="text-terracotta text-xs font-semibold ml-1">必須</span></label>
+                <input id="input-zip" type="text" placeholder="例：150-0001" class="w-full rounded-xl border border-borderWarm bg-ivory/40 px-4 py-3 text-sm text-navy focus:outline-none focus:border-navy focus:bg-white" />
+              </div>
+              <div>
+                <label for="input-fullname" class="block text-sm font-medium text-navy mb-1">郵便物の宛名（本名） <span class="text-terracotta text-xs font-semibold ml-1">必須</span></label>
+                <input id="input-fullname" type="text" placeholder="例：山田 明里" class="w-full rounded-xl border border-borderWarm bg-ivory/40 px-4 py-3 text-sm text-navy focus:outline-none focus:border-navy focus:bg-white" />
+              </div>
+            </div>
+
+            <div>
+              <label for="input-address" class="block text-sm font-medium text-navy mb-1">ご住所 <span class="text-terracotta text-xs font-semibold ml-1">必須</span></label>
+              <input id="input-address" type="text" placeholder="例：東京都渋谷区神宮前1-2-3 〇〇マンション 201号室" class="w-full rounded-xl border border-borderWarm bg-ivory/40 px-4 py-3 text-sm text-navy focus:outline-none focus:border-navy focus:bg-white" />
+            </div>
+
+            <div>
+              <label for="input-email" class="block text-sm font-medium text-navy mb-1">発送完了通知用メールアドレス <span class="text-terracotta text-xs font-semibold ml-1">必須</span></label>
+              <input id="input-email" type="email" placeholder="例：akari@example.com" class="w-full rounded-xl border border-borderWarm bg-ivory/40 px-4 py-3 text-sm text-navy focus:outline-none focus:border-navy focus:bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 送信ボタン -->
+        <div class="pt-2 pb-10 text-center">
+          <button type="submit" class="w-full sm:w-auto min-w-[290px] px-10 py-4 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-medium text-base tracking-wide shadow-float transition-all duration-200">
+            無料で相談を送る（初回0円・送料込）
+          </button>
+          <p class="mt-3 text-xs text-navySoft">送信後に自動課金されることは一切ありません。</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: 送信完了（サンクス画面）                           -->
+  <!-- ========================================================= -->
+  <section id="view-thanks" class="hidden py-14 sm:py-24 min-h-[85vh] bg-ivory">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 text-center">
+      <div class="bg-white rounded-3xl border border-borderWarm p-8 sm:p-12 shadow-float">
+        <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-sage/15 text-sage flex items-center justify-center">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+
+        <p class="font-serif text-xs tracking-[0.2em] text-gold mb-2">THANK YOU</p>
+        <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-navy mb-5">無料相談を受け付けました</h1>
+
+        <p class="text-sm sm:text-base text-navySoft leading-relaxed mb-6">
+          <strong id="thanks-nickname" class="text-navy">あかり</strong>様、ご相談をありがとうございます。<br />
+          これより<strong id="thanks-teacher-name" class="text-navy">月杜 ふう</strong>先生が、あなたの生年月日と綴っていただいた言葉をじっくり読み込み、あなた専用の鑑定書を作成いたします。
+        </p>
+
+        <div class="bg-softSlate/70 rounded-2xl border border-borderWarm/80 p-5 text-xs sm:text-sm text-navy leading-relaxed mb-8 text-left space-y-2">
+          <p><strong>お届けの目安：</strong>約5〜7日ほどでご自宅ポストへ投函されます。</p>
+          <p><strong>プライバシー配慮：</strong>外から占いと分からない無地封筒（差出人：mikata運営事務局）でお届けします。</p>
+          <p><strong>発送のお知らせ：</strong>発送が完了しましたら、ご登録のメールアドレスへそっとお知らせいたします。</p>
+        </div>
+
+        <!-- 郵送体験プレビューボタン（プロトタイプ確認用） -->
+        <div class="space-y-3">
+          <button type="button" onclick="openPreviewModal('letter')" class="w-full py-4 px-6 rounded-full bg-navy hover:bg-navySoft text-white text-sm font-medium shadow-md transition-colors flex items-center justify-center gap-2">
+            <span>📩 数日後に届く「専用鑑定書＆同封QR栞カード」をプレビューする</span>
+          </button>
+          <button type="button" onclick="navigateTo('lp', true)" class="w-full py-3.5 px-6 rounded-full bg-ivory hover:bg-softSlate border border-borderWarm text-navy text-sm font-medium transition-colors">
+            トップページへ戻る
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: 先生詳細＆鑑定書サンプル                          -->
+  <!-- ========================================================= -->
+  <div id="modal-teacher" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-sm" onclick="closeModalOnBackdrop(event, 'modal-teacher')">
+    <div class="fade-in relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-ivory rounded-3xl border border-borderWarm shadow-float p-6 sm:p-8" onclick="event.stopPropagation()">
+      <!-- 閉じるボタン -->
+      <button type="button" onclick="closeModal('modal-teacher')" aria-label="閉じる" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white hover:bg-softSlate border border-borderWarm text-navy flex items-center justify-center transition-colors">
+        ✕
+      </button>
+
+      <div id="modal-teacher-content"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: 届く初回鑑定書＆同封QR栞カード プレビュー         -->
+  <!-- ========================================================= -->
+  <div id="modal-preview" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/65 backdrop-blur-sm" onclick="closeModalOnBackdrop(event, 'modal-preview')">
+    <div class="fade-in relative w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-ivory rounded-3xl border border-borderWarm shadow-float p-5 sm:p-8" onclick="event.stopPropagation()">
+      <!-- 閉じるボタン -->
+      <button type="button" onclick="closeModal('modal-preview')" aria-label="閉じる" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white hover:bg-softSlate border border-borderWarm text-navy flex items-center justify-center transition-colors">
+        ✕
+      </button>
+
+      <div class="text-center mb-6 pr-8 sm:pr-0">
+        <p class="font-serif text-xs tracking-[0.2em] text-gold mb-1">DELIVERY PREVIEW</p>
+        <h2 class="font-serif text-xl sm:text-2xl font-semibold text-navy">ポストに届く封筒の中身（プレビュー）</h2>
+      </div>
+
+      <!-- タブ切替 -->
+      <div class="flex justify-center mb-6">
+        <div class="inline-flex bg-white border border-borderWarm rounded-full p-1 gap-1 shadow-sm">
+          <button type="button" id="tab-btn-letter" onclick="switchPreviewTab('letter')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-navy text-white transition-colors">
+            1. 初回無料鑑定書（便箋1枚）
+          </button>
+          <button type="button" id="tab-btn-bookmark" onclick="switchPreviewTab('bookmark')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-navySoft hover:text-navy transition-colors">
+            2. 同封QR栞カード（表・裏）
+          </button>
+        </div>
+      </div>
+
+      <!-- タブ1：初回鑑定書（便箋デザイン） -->
+      <div id="preview-pane-letter">
+        <div class="letter-paper rounded-2xl border border-gold/40 shadow-card p-6 sm:p-10 font-serif text-xs sm:text-sm text-navy/95 whitespace-pre-line">
+          <span id="preview-letter-text"></span>
+        </div>
+        <p class="text-[11px] text-center text-navySoft mt-3">
+          ※ 上記は「本質や課題まで踏み込んでほしい」を選択された場合のサンプル構成です（約820文字）。
+        </p>
+      </div>
+
+      <!-- タブ2：同封QR栞カード -->
+      <div id="preview-pane-bookmark" class="hidden">
+        <div class="flex flex-col items-center">
+          <!-- 表面 -->
+          <div id="bookmark-front" class="w-full max-w-sm bg-[#FFFDF9] border-2 border-borderWarm rounded-2xl shadow-card p-7 sm:p-9 text-center">
+            <p class="font-serif text-sm tracking-[0.22em] text-navy font-semibold mb-1">mikata</p>
+            <p class="text-[10px] tracking-widest text-gold mb-5">占いと、本音の相談室</p>
+
+            <p class="font-serif text-base font-medium text-navy leading-loose mb-5">
+              あなたのためだけに綴られた鑑定は、<br />いかがでしたか。
+            </p>
+
+            <p class="text-xs text-navySoft leading-relaxed mb-6">
+              読み終えて、ふと浮かんだ「本当の気持ち」や<br />
+              「もう少しだけ具体的に聞いてみたいこと」が生まれたら——。<br />
+              スマホからいつでも、この先生へ続きを相談できます。
+            </p>
+
+            <!-- サンプルQR SVG -->
+            <div class="w-28 h-28 mx-auto mb-3 p-2.5 bg-white border border-borderWarm rounded-xl flex items-center justify-center shadow-sm">
+              <svg viewBox="0 0 100 100" class="w-full h-full text-navy" fill="currentColor">
+                <rect x="6" y="6" width="26" height="26" fill="none" stroke="currentColor" stroke-width="6" />
+                <rect x="14" y="14" width="10" height="10" />
+                <rect x="68" y="6" width="26" height="26" fill="none" stroke="currentColor" stroke-width="6" />
+                <rect x="76" y="14" width="10" height="10" />
+                <rect x="6" y="68" width="26" height="26" fill="none" stroke="currentColor" stroke-width="6" />
+                <rect x="14" y="76" width="10" height="10" />
+                <rect x="42" y="10" width="8" height="8" />
+                <rect x="54" y="18" width="8" height="8" />
+                <rect x="42" y="30" width="12" height="8" />
+                <rect x="10" y="44" width="10" height="8" />
+                <rect x="26" y="44" width="12" height="12" />
+                <rect x="46" y="46" width="14" height="10" />
+                <rect x="68" y="42" width="10" height="12" />
+                <rect x="84" y="46" width="10" height="8" />
+                <rect x="42" y="66" width="10" height="10" />
+                <rect x="58" y="62" width="12" height="8" />
+                <rect x="76" y="68" width="16" height="8" />
+                <rect x="44" y="82" width="14" height="10" />
+                <rect x="66" y="80" width="10" height="12" />
+                <rect x="82" y="82" width="10" height="10" />
+              </svg>
+            </div>
+            <p class="text-[11px] text-navySoft mb-6">
+              スマホで読み取ると、<span class="bookmark-teacher-name font-medium text-navy">月杜 ふう</span>先生の専用ページが開きます
+            </p>
+
+            <button type="button" onclick="flipBookmark('back')" class="px-5 py-2 rounded-full bg-ivory hover:bg-softSlate border border-borderWarm text-xs font-medium text-terracotta transition-colors">
+              裏面を見る（選べる2つのつづき方） ↻
+            </button>
+          </div>
+
+          <!-- 裏面 -->
+          <div id="bookmark-back" class="hidden w-full max-w-sm bg-[#FFFDF9] border-2 border-borderWarm rounded-2xl shadow-card p-6 sm:p-8 text-left">
+            <p class="font-serif text-sm font-semibold text-navy mb-4 pb-2 border-b border-borderWarm">■ これから選べる、2つのつづき方</p>
+
+            <div class="space-y-4 text-xs text-navySoft leading-relaxed">
+              <div class="bg-ivory/80 rounded-xl p-3.5 border border-borderWarm/80">
+                <p class="font-semibold text-navy mb-1">選択肢①：スマホから本音を送り、本格鑑定書を受け取る</p>
+                <p>初回鑑定を踏まえて、あなたの飾らない本音や具体的なご質問をスマホから送信いただけます。便箋最大3枚（または3,000〜5,000文字規模）で、具体的な時期・お相手の深層心理・今とるべき行動まで深く紐解きます。</p>
+                <p class="mt-2 font-semibold text-terracotta">料金：4,000円（税込・送料すべて込み）</p>
+              </div>
+
+              <div class="bg-ivory/80 rounded-xl p-3.5 border border-borderWarm/80">
+                <p class="font-semibold text-navy mb-1">選択肢②：先生に直接会って相談する（対面サロン予約）</p>
+                <p>「この先生になら直接会って話してみたい」と感じられた方は、先生が普段出演されているサロンでの対面鑑定をご予約いただくことも可能です（詳細はQRコード先よりご確認いただけます）。</p>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-borderWarm text-[11px] text-navySoft leading-relaxed">
+              ※ 初回鑑定のみで終えられる場合、お手続きや費用は一切かかりません。<br />
+              <span class="block mt-2 text-navy/70">発行・発送管理：mikata運営事務局</span>
+            </div>
+
+            <div class="mt-4 text-center">
+              <button type="button" onclick="flipBookmark('front')" class="text-xs font-medium text-terracotta hover:underline">
+                表面へ戻す ↻
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JavaScript：状態管理・フィルター・フォーム検証・プレビュー   -->
+  <!-- ========================================================= -->
+  <script>
+    /* =======================================================
+       1. コピー・フィルター・占い師データ定義
+       ======================================================= */
+    const FV_COPIES = {
+      A: {
+        headline: '誰にも言えない夜に、新しい『見方』と『味方』を。<br class="hidden sm:inline" />まずはスマホから無料で、信頼できる相談相手探し。',
+        subcopy: 'いきなり課金も、緊張する対面もいらない。スマホから5分で今のモヤモヤを送るだけ。プロがあなたのためだけに書き上げた「専用鑑定書」を完全無料でお届けします。'
+      },
+      B: {
+        headline: '友達には言えない。でも、占い館に行く勇気もない夜に。<br class="hidden sm:inline" />スマホから5分、プロに本音を預けてみる。',
+        subcopy: '恋愛、結婚、仕事、人間関係。大人になるほど減っていく「本音を話せる相手」を、まずはリスクゼロで探せます。鑑定結果は流れて消えない専用鑑定書として無地封筒でお届け。'
+      },
+      C: {
+        headline: 'AIの優しい正論に、もう飽きた人へ。<br class="hidden sm:inline" />あなたの『光』も『影』も言語化する、生身のプロの無料相談。',
+        subcopy: 'ただ慰めて肯定するだけの言葉はいらない。実力派の占い師が、あなたの長所も、気づいていない課題も、誠実に言葉にしてお届けします。まずは初回0円で実力を確かめてください。'
+      }
+    };
+
+    const THEME_FILTERS = [
+      'すべて',
+      '恋愛・パートナー',
+      '結婚・将来',
+      '仕事・キャリア',
+      '職場の人間関係',
+      '自分の本質・生き方'
+    ];
+
+    const STYLE_FILTERS = [
+      '直筆の鑑定書',
+      '長文プリント鑑定書',
+      'まずは優しく傾聴',
+      '本質・心理を深掘り',
+      '無料枠空きあり'
+    ];
+
+    const TEACHERS = [
+      {
+        id: 'tsukimori',
+        name: '月杜 ふう',
+        kana: 'つきもり ふう',
+        salon: '占いサロン曼荼羅・東京',
+        deliveryLabel: '直筆の鑑定書・長文プリント',
+        deliveryTypes: ['直筆の鑑定書', '長文プリント鑑定書'],
+        remaining: 3,
+        capacity: 5,
+        stance: 4,
+        themes: ['恋愛・パートナー', '職場の人間関係', '自分の本質・生き方'],
+        catchCopy: '「なぜかいつも同じところで悩んでしまう」あなたへ。表面的な答えではなく、あなたの心が本当に求めている声を一緒に紐解きます。',
+        greeting: '占いに来る前は、みなさん本音を隠して「別に平気です」とおっしゃいます。まずは取り繕わない今のモヤモヤを、そのまま送ってくださいね。あなたの長所も、その裏にあるつまずきグセも誠実に言葉にします。',
+        sampleExcerpt: 'いただいた生年月日から本来の星を拝見しました。相手のちょっとした表情の変化を察知できる聡明な優しさをお持ちですが、その『察しの良さ』こそが今の関係を曖昧に留めている原因になっているようです。もし彼の本音が分かったとして、あなた自身は本当はどうなりたいのか——そこを紐解くことが一番の鍵になります。',
+        palette: ['#1E2D40', '#C2654A', '#FAF7F2']
+      },
+      {
+        id: 'tachibana',
+        name: '橘 澄香',
+        kana: 'たちばな すみか',
+        salon: '鑑定室ことのは・京都',
+        deliveryLabel: '直筆の鑑定書',
+        deliveryTypes: ['直筆の鑑定書'],
+        remaining: 2,
+        capacity: 5,
+        stance: 2,
+        themes: ['結婚・将来', '恋愛・パートナー', '自分の本質・生き方'],
+        catchCopy: '周りと比べて焦ってしまう夜に。あなたのペースと本来の魅力を思い出す、穏やかな言葉を丁寧に綴ります。',
+        greeting: '頑張りすぎて少し疲れてしまったとき、無理に前向きになる必要はありません。一文字ずつ心を込めて書く鑑定書が、深呼吸できる時間になれば嬉しいです。',
+        sampleExcerpt: 'これまで本当にたくさんのことをお一人で抱えて頑張ってこられましたね。生年月日から視ると、あなたは秋の実りのようにじっくり時間をかけて信頼を育てるタイプです。周囲のスピードに合わせる必要はありません。まずは今月、ご自身の「こうしたい」を一つだけ許してあげてください。',
+        palette: ['#3D6B59', '#B5945B', '#FAF7F2']
+      },
+      {
+        id: 'aoi',
+        name: '蒼井 律',
+        kana: 'あおい りつ',
+        salon: 'アトリエ星詠み・大阪',
+        deliveryLabel: '長文プリント鑑定書',
+        deliveryTypes: ['長文プリント鑑定書'],
+        remaining: 1,
+        capacity: 5,
+        stance: 5,
+        themes: ['仕事・キャリア', '職場の人間関係', '自分の本質・生き方'],
+        catchCopy: 'AIの甘い慰めは不要な方へ。算命学と心理分析で、転機の時期と「今手放すべき思い込み」を明確に示します。',
+        greeting: '迷いが長引くのは、情報や優しさが足りないからではなく、判断軸が曖昧だからです。忖度なしで、あなたの資質と動くべきタイミングを論理的にお伝えします。',
+        sampleExcerpt: '現状への違和感は、能力不足ではなく「今の環境があなたの資質に対して狭くなっている」サインです。来春に向けて運気の切り替わりが来ていますが、決断を先延ばしにする癖を放置すると好機を逃します。まずは今の職場で本当に手放したくない条件を3つだけ書き出してみてください。',
+        palette: ['#243B55', '#B5945B', '#EEF2F5']
+      },
+      {
+        id: 'yuki',
+        name: '結城 栞',
+        kana: 'ゆうき しおり',
+        salon: 'サロン灯火・横浜',
+        deliveryLabel: '直筆の鑑定書',
+        deliveryTypes: ['直筆の鑑定書'],
+        remaining: 4,
+        capacity: 5,
+        stance: 3,
+        themes: ['恋愛・パートナー', '結婚・将来', '職場の人間関係'],
+        catchCopy: '気持ちを受け止めつつ、現実的な一歩を整理。モヤモヤを「明日からできる小さな選択」に変えます。',
+        greeting: '恋愛も人間関係も、白黒つけられないグレーな時間こそ一番苦しいものですよね。心の温度に寄り添いながら、客観的な見取り図を一緒につくりましょう。',
+        sampleExcerpt: 'お相手との距離感に悩まれているとのこと、とても丁寧に関係を大切にされているのが伝わります。お相手の気質から見ると、今は仕事面で余裕がなく言葉足らずになりやすい時期。不安から答えを急ぐより、あなた自身の心地よいリズムを取り戻すことで流れが変わります。',
+        palette: ['#5C4B51', '#C2654A', '#FAF7F2']
+      },
+      {
+        id: 'hiiragi',
+        name: '柊 蓮',
+        kana: 'ひいらぎ れん',
+        salon: '個人鑑定・名古屋',
+        deliveryLabel: '長文プリント鑑定書',
+        deliveryTypes: ['長文プリント鑑定書'],
+        remaining: 0,
+        capacity: 5,
+        stance: 4,
+        themes: ['仕事・キャリア', '結婚・将来', '自分の本質・生き方'],
+        catchCopy: '30代・40代の人生の転機に。圧倒的な情報量で、今後3年間の流れと選択の軸をじっくり読み解きます。',
+        greeting: '※今月の無料枠は満員となりました。来月1日に枠が再開いたします。じっくり長文で読み込みたい方に向けて、細部まで妥協なく執筆しています。',
+        sampleExcerpt: '30代後半に差し掛かる今、これまでの延長線上に未来を描きにくくなっているのは自然な変化です。あなたが生まれ持つ星は、組織の歯車よりも「自分の裁量で誰かの役に立つ場」で大きく輝きます。焦って転職するより、まずは半年間の準備期間をどう設計するかが鍵です。',
+        palette: ['#34495E', '#8E6E53', '#EEF2F5']
+      },
+      {
+        id: 'sakuraba',
+        name: '桜庭 美月',
+        kana: 'さくらば みつき',
+        salon: '占い処 陽だまり・福岡',
+        deliveryLabel: '直筆の鑑定書',
+        deliveryTypes: ['直筆の鑑定書'],
+        remaining: 2,
+        capacity: 5,
+        stance: 1,
+        themes: ['恋愛・パートナー', '職場の人間関係', '結婚・将来'],
+        catchCopy: 'まずは否定されずに全部吐き出したい夜に。あなたの心の声にそっと寄り添い、安心の居場所をつくります。',
+        greeting: '「こんなことで悩むなんて情けない」なんて思わないでくださいね。誰にも言えなかった気持ちを言葉にした時点で、もう大きな一歩です。温かく受け止めます。',
+        sampleExcerpt: '毎日気を張りつめて、周りの人の気持ちを優先してこられたのですね。休日に何も手につかなくなるのは、心が「少し休ませて」と大切なサインを出している証拠です。生年月日から見えるあなたは本来とても愛情深い人。まずはその優しさを、自分自身に向けてあげましょう。',
+        palette: ['#8C5A5A', '#D4A373', '#FAF7F2']
+      }
+    ];
+
+    /* =======================================================
+       2. アプリ状態管理
+       ======================================================= */
+    const appState = {
+      view: 'lp',
+      selectedTheme: 'すべて',
+      selectedStyles: new Set(),
+      activeTeacherId: 'tsukimori',
+      submittedData: {
+        nickname: 'あかり',
+        teacherName: '月杜 ふう'
+      }
+    };
+
+    /* =======================================================
+       3. 共通ユーティリティ（SVGアバター・スタンスメーター）
+       ======================================================= */
+    function createPortraitSvg(teacherId) {
+      const teacher = TEACHERS.find((t) => t.id === teacherId) || TEACHERS[0];
+      const [bg, accent, light] = teacher.palette;
+      const initial = teacher.name.charAt(0);
+      return `
+        <svg viewBox="0 0 80 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <rect width="80" height="80" fill="${bg}" />
+          <circle cx="62" cy="18" r="18" fill="${accent}" opacity="0.28" />
+          <circle cx="20" cy="68" r="22" fill="${light}" opacity="0.12" />
+          <text x="40" y="49" text-anchor="middle" fill="${light}" font-family="'Noto Serif JP', serif" font-size="28" font-weight="500">${initial}</text>
+        </svg>
+      `;
+    }
+
+    function renderStanceMeter(level) {
+      const percent = ((level - 1) / 4) * 100;
+      return `
+        <div class="bg-ivory/80 rounded-xl p-3 border border-borderWarm/70">
+          <div class="flex justify-between text-[10px] text-navySoft mb-1.5">
+            <span>寄り添い・共感</span>
+            <span>本質・心理分析</span>
+          </div>
+          <div class="relative h-1.5 bg-borderWarm rounded-full">
+            <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-terracotta border-2 border-white shadow-sm" style="left: ${percent}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =======================================================
+       4. 画面遷移・FVコピー切替・FAQ
+       ======================================================= */
+    function navigateTo(viewName, scrollTop = false) {
+      appState.view = viewName;
+      document.getElementById('view-lp').classList.toggle('hidden', viewName !== 'lp');
+      document.getElementById('view-form').classList.toggle('hidden', viewName !== 'form');
+      document.getElementById('view-thanks').classList.toggle('hidden', viewName !== 'thanks');
+
+      const headerNav = document.getElementById('header-nav');
+      const headerCtaLp = document.getElementById('header-cta-lp');
+      const headerCtaBack = document.getElementById('header-cta-back');
+
+      if (viewName === 'lp') {
+        headerNav.classList.remove('md:hidden');
+        headerNav.classList.add('md:flex');
+        headerCtaLp.classList.remove('hidden');
+        headerCtaBack.classList.add('hidden');
+      } else {
+        headerNav.classList.remove('md:flex');
+        headerNav.classList.add('md:hidden');
+        headerCtaLp.classList.add('hidden');
+        headerCtaBack.classList.remove('hidden');
+      }
+
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function jumpToSection(sectionId, event) {
+      if (event) event.preventDefault();
+      if (appState.view !== 'lp') {
+        navigateTo('lp', false);
+      }
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 40);
+    }
+
+    function switchFvCopy(key) {
+      const data = FV_COPIES[key];
+      if (!data) return;
+      const h1 = document.getElementById('fv-headline');
+      const sub = document.getElementById('fv-subcopy');
+
+      h1.style.opacity = '0.2';
+      sub.style.opacity = '0.2';
+      setTimeout(() => {
+        h1.innerHTML = data.headline;
+        sub.textContent = data.subcopy;
+        h1.style.opacity = '1';
+        sub.style.opacity = '1';
+      }, 140);
+
+      document.querySelectorAll('.fv-pill').forEach((btn) => {
+        const isActive = btn.getAttribute('data-copy-key') === key;
+        btn.className = isActive
+          ? 'fv-pill px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-navy text-white'
+          : 'fv-pill px-3 py-1.5 rounded-full text-xs font-medium transition-all text-navySoft hover:text-navy';
+      });
+    }
+
+    function toggleFaq(button) {
+      const body = button.nextElementSibling;
+      const icon = button.querySelector('.faq-icon');
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      button.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    /* =======================================================
+       5. ディレクトリ描画＆2軸フィルタリング
+       ======================================================= */
+    function renderFilters() {
+      const themeBox = document.getElementById('theme-filter-list');
+      themeBox.innerHTML = THEME_FILTERS.map((theme) => {
+        const active = appState.selectedTheme === theme;
+        return `
+          <button type="button" onclick="selectThemeFilter('${theme}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+            active
+              ? 'bg-navy text-white border-navy'
+              : 'bg-ivory/60 text-navySoft border-borderWarm hover:border-navy hover:text-navy'
+          }">
+            ${theme === 'すべて' ? 'すべて' : '#' + theme}
+          </button>
+        `;
+      }).join('');
+
+      const styleBox = document.getElementById('style-filter-list');
+      styleBox.innerHTML = STYLE_FILTERS.map((style) => {
+        const active = appState.selectedStyles.has(style);
+        return `
+          <button type="button" onclick="toggleStyleFilter('${style}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+            active
+              ? 'bg-terracotta text-white border-terracotta'
+              : 'bg-white text-navySoft border-borderWarm hover:border-terracotta hover:text-terracotta'
+          }">
+            ${active ? '✓ ' : ''}${style}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectThemeFilter(theme) {
+      appState.selectedTheme = theme;
+      renderFilters();
+      renderTeachers();
+    }
+
+    function toggleStyleFilter(style) {
+      if (appState.selectedStyles.has(style)) {
+        appState.selectedStyles.delete(style);
+      } else {
+        appState.selectedStyles.add(style);
+      }
+      renderFilters();
+      renderTeachers();
+    }
+
+    function resetFilters() {
+      appState.selectedTheme = 'すべて';
+      appState.selectedStyles.clear();
+      renderFilters();
+      renderTeachers();
+    }
+
+    function renderTeachers() {
+      const filtered = TEACHERS.filter((t) => {
+        if (appState.selectedTheme !== 'すべて' && !t.themes.includes(appState.selectedTheme)) return false;
+        for (const s of appState.selectedStyles) {
+          if (s === 'まずは優しく傾聴' && t.stance > 2) return false;
+          if (s === '本質・心理を深掘り' && t.stance < 4) return false;
+          if (s === '長文プリント鑑定書' && !t.deliveryTypes.includes('長文プリント鑑定書')) return false;
+          if (s === '直筆の鑑定書' && !t.deliveryTypes.includes('直筆の鑑定書')) return false;
+          if (s === '無料枠空きあり' && t.remaining <= 0) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('teacher-count').textContent = filtered.length;
+      const grid = document.getElementById('teacher-grid');
+      const emptyBox = document.getElementById('teacher-empty');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyBox.classList.remove('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      grid.innerHTML = filtered.map((t) => {
+        const isFull = t.remaining === 0;
+        const badgeHtml = isFull
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-navySoft/10 text-navySoft text-[11px] font-semibold">今月の無料枠終了</span>`
+          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-terracotta/10 text-terracotta text-[11px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>今月の無料枠：残り${t.remaining}名（定員${t.capacity}名）</span>`;
+
+        const themeTags = t.themes.map((th) => `<span class="px-2 py-0.5 rounded bg-softSlate text-navySoft text-[11px]">#${th}</span>`).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-card flex flex-col justify-between transition-all hover:shadow-float ${isFull ? 'opacity-80' : ''}">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                ${badgeHtml}
+                <span class="px-2.5 py-1 rounded-md bg-ivory border border-borderWarm text-[10px] font-medium text-navy">${t.deliveryLabel}</span>
+              </div>
+
+              <div class="flex items-center gap-3.5 mb-4">
+                <div class="w-14 h-14 shrink-0 rounded-full overflow-hidden shadow-sm">
+                  ${createPortraitSvg(t.id)}
+                </div>
+                <div>
+                  <h3 class="font-serif text-lg font-semibold text-navy leading-tight">${t.name}</h3>
+                  <p class="text-[11px] text-navySoft mt-0.5">${t.salon}</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 mb-3.5">${themeTags}</div>
+
+              <p class="text-xs sm:text-[13px] text-navySoft leading-relaxed mb-4">
+                ${t.catchCopy}
+              </p>
+
+              <div class="mb-5">
+                ${renderStanceMeter(t.stance)}
+              </div>
+            </div>
+
+            <div class="space-y-2.5 pt-2 border-t border-borderWarm/60">
+              <button type="button" onclick="openTeacherModal('${t.id}')" class="w-full py-2.5 px-4 rounded-xl bg-ivory hover:bg-softSlate border border-borderWarm text-xs font-medium text-navy transition-colors">
+                詳細・鑑定書サンプルを見る
+              </button>
+              ${
+                isFull
+                  ? `<button type="button" disabled class="w-full py-3 px-4 rounded-xl bg-navySoft/15 text-navySoft text-xs font-medium cursor-not-allowed">今月の無料枠終了</button>`
+                  : `<button type="button" onclick="startConsultForTeacher('${t.id}')" class="w-full py-3 px-4 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-medium transition-colors shadow-sm">この先生に無料で相談してみる</button>`
+              }
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* =======================================================
+       6. モーダル制御（先生詳細 / 届く鑑定書＆同封カード）
+       ======================================================= */
+    function openTeacherModal(teacherId) {
+      const t = TEACHERS.find((item) => item.id === teacherId);
+      if (!t) return;
+      const isFull = t.remaining === 0;
+
+      const html = `
+        <div class="flex items-center gap-4 mb-5 pr-8">
+          <div class="w-16 h-16 shrink-0 rounded-full overflow-hidden shadow-sm">${createPortraitSvg(t.id)}</div>
+          <div>
+            <p class="text-[11px] text-gold font-medium">${t.salon}</p>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-navy">${t.name} <span class="text-xs font-normal text-navySoft">（${t.kana}）</span></h3>
+            <span class="inline-block mt-1 px-2.5 py-0.5 rounded bg-white border border-borderWarm text-[11px] text-navy">${t.deliveryLabel}</span>
+          </div>
+        </div>
+
+        <div class="mb-5">${renderStanceMeter(t.stance)}</div>
+
+        <div class="bg-white rounded-2xl border border-borderWarm p-5 mb-5">
+          <p class="text-xs font-semibold text-navy mb-2">先生からのメッセージ</p>
+          <p class="text-sm text-navySoft leading-relaxed">${t.greeting}</p>
+        </div>
+
+        <div class="mb-5">
+          <p class="text-xs font-semibold text-navy mb-2">初回鑑定書の文体サンプル（抜粋）</p>
+          <div class="letter-paper rounded-2xl border border-gold/40 p-5 font-serif text-xs sm:text-sm text-navy/95">
+            ${t.sampleExcerpt}
+          </div>
+        </div>
+
+        <div class="bg-softSlate/70 rounded-2xl border border-borderWarm/80 p-4 mb-6 text-xs text-navySoft space-y-1.5">
+          <p class="font-semibold text-navy mb-1">料金・つづき方のご案内（自動課金なし）</p>
+          <p>・初回お試し鑑定書（便箋1枚／約800〜1,000字）：<strong class="text-terracotta">0円（送料込）</strong></p>
+          <p>・2回目以降の本格鑑定（希望者のみ・最大3枚 / 3,000〜5,000字）：<strong class="text-navy">4,000円（税込・送料込）</strong></p>
+          <p>・対面鑑定をご希望の場合：${t.salon} にて直接ご予約も可能です。</p>
+        </div>
+
+        ${
+          isFull
+            ? `<button type="button" disabled class="w-full py-3.5 rounded-full bg-navySoft/20 text-navySoft text-sm font-medium cursor-not-allowed">今月の無料枠は満員です（来月1日再開）</button>`
+            : `<button type="button" onclick="closeModal('modal-teacher'); startConsultForTeacher('${t.id}')" class="w-full py-4 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-sm font-medium shadow-float transition-colors">
+                ${t.name}先生に無料で相談してみる（今月の無料枠：残り${t.remaining}名）
+              </button>`
+        }
+      `;
+
+      document.getElementById('modal-teacher-content').innerHTML = html;
+      document.getElementById('modal-teacher').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function openPreviewModal(initialTab = 'letter') {
+      const nick = appState.submittedData.nickname || 'あかり';
+      const tName = appState.submittedData.teacherName || '月杜 ふう';
+
+      const letterBody = `${nick}様へ
+
+はじめまして、${tName}です。数あるご縁の中から私を見つけて、胸の内を相談してくださりありがとうございます。周りに相談できるご友人が減っていく中で、おひとりでモヤモヤを抱え続けるのは本当に心細かったことと思います。
+
+まず、いただいた生年月日から${nick}様本来の星を拝見しました。${nick}様は、その場の空気や相手のちょっとした表情の変化を誰よりも敏感に察知できる、とても聡明で思いやりの深い方ですね。「自分が少し飲み込めば場が丸く収まるなら」と、無意識のうちに相手にとって居心地の良い存在になろうと尽くせる、素晴らしい優しさを持っていらっしゃいます。
+
+ただ、今回のご希望に沿って誠実にお伝えすると、その『優しさと察しの良さ』こそが、今の状況を曖昧に留めている一番の原因になっているようです。
+
+あなたが聞き分けよく笑顔で接してくれるため、周囲や相手は「今のままでも満足してくれている」と安心しきってしまっています。つまり、相手の本音が見えないのではなく、${nick}様ご自身が「嫌われたくない」という恐れから、本音の境界線を引くことを無意識に避けていらっしゃるように感じます。
+
+ひとつだけ、お聞きしてもよろしいでしょうか。
+もし相手の気持ちが分かったとして、${nick}様ご自身は「本当はどうなりたいのか（どこまでなら待てて、何が許せないのか）」をご自分の心の中で決められていますか？
+
+実は、現状を動かす具体的な時期とアプローチをお伝えするうえで、${nick}様の「まだ言葉にできていない本当の望み」を紐解くことが何よりの鍵になります。
+
+もしこの鑑定書を読んで、少しでも胸に引っかかるものや「実はこんな気持ちがある」と思い当たることがあれば、どうか遠慮なく、次は飾らないそのままの本音を聞かせてくださいね。${nick}様の心が本当に納得できる未来を、一緒に見つけていければ嬉しいです。
+
+${tName}`;
+
+      document.getElementById('preview-letter-text').textContent = letterBody;
+      document.querySelectorAll('.bookmark-teacher-name').forEach((el) => {
+        el.textContent = tName;
+      });
+
+      switchPreviewTab(initialTab);
+      flipBookmark('front');
+      document.getElementById('modal-preview').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function switchPreviewTab(tab) {
+      const isLetter = tab === 'letter';
+      document.getElementById('preview-pane-letter').classList.toggle('hidden', !isLetter);
+      document.getElementById('preview-pane-bookmark').classList.toggle('hidden', isLetter);
+
+      document.getElementById('tab-btn-letter').className = isLetter
+        ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-navy text-white transition-colors'
+        : 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-navySoft hover:text-navy transition-colors';
+
+      document.getElementById('tab-btn-bookmark').className = !isLetter
+        ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-navy text-white transition-colors'
+        : 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-navySoft hover:text-navy transition-colors';
+    }
+
+    function flipBookmark(side) {
+      document.getElementById('bookmark-front').classList.toggle('hidden', side !== 'front');
+      document.getElementById('bookmark-back').classList.toggle('hidden', side !== 'back');
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function closeModalOnBackdrop(event, modalId) {
+      if (event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    /* =======================================================
+       7. 事前相談フォームの制御・バリデーション・デモ入力
+       ======================================================= */
+    function initDateSelects() {
+      const yearSel = document.getElementById('input-birth-year');
+      const monthSel = document.getElementById('input-birth-month');
+      const daySel = document.getElementById('input-birth-day');
+
+      let yearHtml = '<option value="">年</option>';
+      for (let y = 2006; y >= 1965; y--) {
+        yearHtml += `<option value="${y}">${y}年</option>`;
+      }
+      yearSel.innerHTML = yearHtml;
+
+      let monthHtml = '<option value="">月</option>';
+      for (let m = 1; m <= 12; m++) {
+        monthHtml += `<option value="${m}">${m}月</option>`;
+      }
+      monthSel.innerHTML = monthHtml;
+
+      let dayHtml = '<option value="">日</option>';
+      for (let d = 1; d <= 31; d++) {
+        dayHtml += `<option value="${d}">${d}日</option>`;
+      }
+      daySel.innerHTML = dayHtml;
+    }
+
+    function startConsultForTeacher(teacherId) {
+      const teacher = TEACHERS.find((t) => t.id === teacherId) || TEACHERS[0];
+      appState.activeTeacherId = teacher.id;
+
+      document.getElementById('form-teacher-avatar').innerHTML = createPortraitSvg(teacher.id);
+      document.getElementById('form-teacher-name').textContent = teacher.name;
+      document.getElementById('form-teacher-meta').textContent = `${teacher.salon} ／ ${teacher.deliveryLabel}（今月の無料枠：残り${teacher.remaining}名）`;
+      document.getElementById('form-error-box').classList.add('hidden');
+
+      navigateTo('form', true);
+    }
+
+    function insertHintsTemplate() {
+      const area = document.getElementById('input-concern');
+      const template = '①いま起きている状況：\n\n②頭の中でぐるぐるしている不安：\n\n③いま一番知りたいこと：\n';
+      area.value = area.value.trim() ? `${area.value}\n\n${template}` : template;
+      area.focus();
+      updateCharCounter();
+    }
+
+    function toggleExampleBox() {
+      const box = document.getElementById('example-box');
+      const arrow = document.getElementById('example-arrow');
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden');
+      arrow.textContent = isHidden ? '▼' : '▶';
+    }
+
+    function updateCharCounter() {
+      const text = document.getElementById('input-concern').value.trim();
+      const len = text.length;
+      const remaining = Math.max(0, 200 - len);
+      const pct = Math.min(100, Math.round((len / 200) * 100));
+
+      const msgEl = document.getElementById('char-counter-message');
+      const boxEl = document.getElementById('char-counter-box');
+      const barEl = document.getElementById('char-progress-bar');
+
+      barEl.style.width = `${pct}%`;
+
+      if (len >= 200) {
+        boxEl.className = 'mt-2 rounded-xl px-3.5 py-2.5 text-xs bg-sage/10 text-sage flex flex-wrap items-center justify-between gap-2 transition-colors';
+        barEl.className = 'h-full bg-sage transition-all duration-200';
+        msgEl.innerHTML = `✓ 現在 <strong>${len}</strong> 文字（しっかり入力いただきありがとうございます。先生が大切にお読みします）`;
+      } else if (len >= 100) {
+        boxEl.className = 'mt-2 rounded-xl px-3.5 py-2.5 text-xs bg-gold/10 text-navy flex flex-wrap items-center justify-between gap-2 transition-colors';
+        barEl.className = 'h-full bg-gold transition-all duration-200';
+        msgEl.innerHTML = `現在 <strong>${len}</strong> 文字 ／ あと <strong>${remaining}</strong> 文字（ありがとうございます！もう少しだけ背景を添えていただくと、先生がより深く読み解けます）`;
+      } else {
+        boxEl.className = 'mt-2 rounded-xl px-3.5 py-2.5 text-xs bg-softSlate/70 text-navySoft flex flex-wrap items-center justify-between gap-2 transition-colors';
+        barEl.className = 'h-full bg-terracotta/70 transition-all duration-200';
+        msgEl.innerHTML = `現在 <strong>${len}</strong> 文字 ／ あと <strong>${remaining}</strong> 文字（話が前後しても大丈夫です。思ったまま入力してみてください）`;
+      }
+    }
+
+    function fillDemoForm() {
+      document.getElementById('input-nickname').value = 'あかり';
+      document.getElementById('input-birth-year').value = '1993';
+      document.getElementById('input-birth-month').value = '8';
+      document.getElementById('input-birth-day').value = '14';
+      document.getElementById('input-birth-detail').value = '午前10時30分頃 ／ 東京都';
+
+      const stage = document.querySelector('input[name="lifestage"][value="独身（片思い・気になるお相手あり）"]');
+      if (stage) stage.checked = true;
+
+      document.querySelectorAll('input[name="consultTheme"]').forEach((cb) => {
+        cb.checked = cb.value === '恋愛・パートナーの気持ち' || cb.value === '自分の本質・生き方';
+      });
+
+      document.getElementById('input-partner').value = '同い年の彼（1993年5月10日生まれ）／ 半年ほど曖昧な関係';
+      document.getElementById('input-concern').value =
+        '半年前にマッチングアプリで知り合った同い年の彼と、月2回ほど食事に行く関係が続いています。居心地は良いのですが、相手から付き合おうという言葉がなく、将来の話をすると少しはぐらかされてしまいます。周りの友人はみんな結婚してしまい、今さらこんな相談をする相手もいません。彼は私のことをどう思っているのか、このまま待っていて進展する可能性があるのか知りたいです。もし私が無意識に距離を縮めにくくしている原因があれば、そこも教えていただきたいです。';
+
+      const aiOpt = document.querySelector('input[name="aiExperience"][value="よく相談している（AIの優しい回答だけでは物足りなさを感じている）"]');
+      if (aiOpt) aiOpt.checked = true;
+
+      const stanceOpt = document.querySelector('input[name="desiredStance"][value="③ 本質や課題まで踏み込んでほしい"]');
+      if (stanceOpt) stanceOpt.checked = true;
+
+      document.getElementById('input-zip').value = '150-0001';
+      document.getElementById('input-fullname').value = '山田 明里';
+      document.getElementById('input-address').value = '東京都渋谷区神宮前1-2-3 メゾンmikata 201号室';
+      document.getElementById('input-email').value = 'akari@example.com';
+
+      updateCharCounter();
+      document.getElementById('form-error-box').classList.add('hidden');
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      try {
+        const errors = [];
+        const nickname = document.getElementById('input-nickname').value.trim();
+        const year = document.getElementById('input-birth-year').value;
+        const month = document.getElementById('input-birth-month').value;
+        const day = document.getElementById('input-birth-day').value;
+        const themes = document.querySelectorAll('input[name="consultTheme"]:checked');
+        const concern = document.getElementById('input-concern').value.trim();
+        const aiExp = document.querySelector('input[name="aiExperience"]:checked');
+        const desiredStance = document.querySelector('input[name="desiredStance"]:checked');
+        const zip = document.getElementById('input-zip').value.trim();
+        const fullname = document.getElementById('input-fullname').value.trim();
+        const address = document.getElementById('input-address').value.trim();
+        const email = document.getElementById('input-email').value.trim();
+
+        if (!nickname) errors.push('鑑定書の中で呼んでほしいお名前（ニックネーム可）をご入力ください。');
+        if (!year || !month || !day) errors.push('生年月日（年・月・日）をご選択ください。');
+        if (themes.length === 0) errors.push('ご相談テーマを1つ以上ご選択ください。');
+        if (concern.length < 200) errors.push(`ご相談内容は200文字以上でご入力ください（現在 ${concern.length} 文字）。`);
+        if (!aiExp) errors.push('AI相談のご利用経験をご選択ください。');
+        if (!desiredStance) errors.push('今回の鑑定結果に求めるスタンスをご選択ください。');
+        if (!zip || !fullname || !address || !email) errors.push('鑑定書のお届け先情報（郵便番号・宛名・ご住所・メールアドレス）をすべてご入力ください。');
+
+        const errorBox = document.getElementById('form-error-box');
+        const errorList = document.getElementById('form-error-list');
+
+        if (errors.length > 0) {
+          errorList.innerHTML = errors.map((e) => `<li>${e}</li>`).join('');
+          errorBox.classList.remove('hidden');
+          errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        errorBox.classList.add('hidden');
+        const teacher = TEACHERS.find((t) => t.id === appState.activeTeacherId) || TEACHERS[0];
+        appState.submittedData = {
+          nickname,
+          teacherName: teacher.name
+        };
+
+        document.getElementById('thanks-nickname').textContent = nickname;
+        document.getElementById('thanks-teacher-name').textContent = teacher.name;
+
+        navigateTo('thanks', true);
+      } catch (err) {
+        console.error('Form submission error:', err);
+      }
+    }
+
+    /* =======================================================
+       8. 初期化＆ESCキーでモーダルを閉じる
+       ======================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        initDateSelects();
+        renderFilters();
+        renderTeachers();
+        updateCharCounter();
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeModal('modal-teacher');
+            closeModal('modal-preview');
+          }
+        });
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
